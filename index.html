@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="الاستماع إلى سور القرآن الكريم من الأعلى إلى الناس بصوت الشيخ عبد الرحمن السديس.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <title>القرآن الكريم | السديس</title>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <img class="app-logo" src="./icons/icon-192.png" alt="">
+      <div><h1>القرآن الكريم</h1><p>تلاوات الشيخ عبد الرحمن السديس</p></div>
+    </header>
+    <section class="intro">
+      <div class="bismillah">﷽</div>
+      <h2>اختر سورة للاستماع</h2>
+      <p>من سورة الأعلى إلى سورة الناس</p>
+    </section>
+    <section class="player-panel" aria-live="polite">
+      <div class="now-playing">
+        <span class="sound-icon">♫</span>
+        <div><strong id="currentTitle">لم يتم اختيار سورة</strong><small id="audioStatus">اتصل بالإنترنت لتنزيل السورة أول مرة، ثم استمع إليها دون إنترنت.</small></div>
+      </div>
+      <audio id="audioPlayer" controls preload="none"></audio>
+    </section>
+    <section class="surahs-section">
+      <div class="section-title"><h2>السور</h2><span>28 سورة</span></div>
+      <div id="surahList" class="surah-list"></div>
+    </section>
+    <footer>اللهم اجعل القرآن ربيع قلوبنا</footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "appId": "dz.ayoub.quran",
+  "appName": "القرآن الكريم",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
