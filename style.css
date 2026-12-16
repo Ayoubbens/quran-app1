@@ -42,15 +42,15 @@ audio { width: 100%; height: 40px; color-scheme: dark; }
 .section-title span { color: var(--muted); font-size: 12px; }
 .surah-list { display: grid; gap: 8px; }
 .surah-row {
-  display: flex; align-items: center; width: 100%; min-height: 59px; padding: 9px 12px;
+  display: flex; align-items: center; width: 100%; min-height: 72px; padding: 12px 14px;
   border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
   color: var(--text); text-align: right; transition: background .15s ease, border-color .15s ease;
 }
 .surah-row:active { background: var(--surface-raised); }
 .surah-row.selected { border-color: var(--accent); background: var(--accent-soft); }
-.surah-number { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 11px; background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; font-size: 13px; }
-.surah-name { margin-right: 12px; font-weight: 700; }
-.state { margin-right: auto; color: var(--muted); font-size: 11px; }
+.surah-number { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; font-size: 16px; }
+.surah-name { margin-right: 14px; font-weight: 800; font-size: 23px; line-height: 1.5; letter-spacing: 0; }
+.state { margin-right: auto; color: var(--muted); font-size: 13px; }
 .surah-row.downloaded .state, .surah-row.loading .state { color: var(--accent); font-weight: 700; }
 .surah-row:disabled { cursor: wait; opacity: .75; }
 footer { padding: 25px 0 8px; text-align: center; color: var(--muted); font-family: serif; font-size: 16px; }
