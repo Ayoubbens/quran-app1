@@ -37,16 +37,17 @@ async function apiGet(url) {
 async function findSudais() {
   for (const query of RECITER_SEARCH) {
     try {
-      const result = await apiGet(`${AUDIO_API}/reciters?q=${encodeURIComponent(query)}&locale=ar&limit=30`);
-      const wanted = normalizeArabic(query);
-      const match = (result.data || []).find(person =>
-        [person.name, person.name_latin].map(normalizeArabic)
-          .some(name => name && (name.includes(wanted) || wanted.includes(name)))
-      );
+      const result = await apiGet(`${AUDIO_API}/reciters?q=${encodeURIComponent(query)}&locale=ar&limit=50`);
+      const people = Array.isArray(result.data) ? result.data : [];
+      const match = people.find(person => {
+        const arabic = normalizeArabic(person.name || "");
+        const latin = normalizeArabic(person.name_latin || "");
+        return arabic.includes("السديس") || latin.includes("sudais");
+      });
       if (match) return match;
-    } catch (error) { console.warn(error); }
+    } catch (error) { console.warn("Reciter search failed:", error); }
   }
-  throw new Error("لم نتمكن من العثور على تلاوات الشيخ عبد الرحمن السديس.");
+  throw new Error("لم نتمكن من العثور على الشيخ عبد الرحمن السديس في قائمة القراء.");
 }
 
 async function loadRecitation() {
