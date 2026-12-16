@@ -13,6 +13,8 @@ const CACHE_NAME = "sudais-surahs-offline-v1";
 const RECITER_SEARCH = ["عبد الرحمن السديس", "Abdurrahman As Sudais", "Sudais"];
 let sudaisRecitation = null;
 let activeButton = null;
+let recitationError = null;
+let recitationPromise = null;
 
 const list = document.getElementById("surahList");
 const player = document.getElementById("audioPlayer");
@@ -49,19 +51,30 @@ async function findSudais() {
 
 async function loadRecitation() {
   statusText.textContent = "جارٍ تجهيز قائمة التلاوات...";
+  recitationError = null;
   try {
     const person = await findSudais();
     const result = await apiGet(`${AUDIO_API}/recitations?reciter=${encodeURIComponent(person.code)}&all=true&locale=ar`);
-    const recitations = result.data || [];
-    sudaisRecitation = recitations.find(item =>
-      (!item.riwayahs || item.riwayahs.some(r => r.code === "hafs_an_asim")) &&
-      item.coverage?.surahs?.includes(87)
-    ) || recitations.find(item => item.coverage?.surahs?.includes(87));
-    if (!sudaisRecitation) throw new Error("تلاوة الشيخ غير متاحة في المصدر حاليًا.");
+    const recitations = Array.isArray(result.data) ? result.data : [];
+    const hasSurah = item => Array.isArray(item.coverage?.surahs) &&
+      item.coverage.surahs.some(number => Number(number) === 87);
+    sudaisRecitation =
+      recitations.find(item =>
+        hasSurah(item) &&
+        item.riwayahs?.some(r => r.code === "hafs_an_asim")
+      ) ||
+      recitations.find(hasSurah) ||
+      recitations.find(item => item.riwayahs?.some(r => r.code === "hafs_an_asim")) ||
+      recitations[0] ||
+      null;
+    if (!sudaisRecitation?.code) throw new Error("لم نتمكن من تجهيز تلاوة الشيخ عبد الرحمن السديس من المصدر.");
     statusText.textContent = "اختر سورة. ستُحفَظ على جهازك بعد تنزيلها أول مرة.";
     refreshDownloadBadges();
+    return sudaisRecitation;
   } catch (error) {
-    statusText.textContent = error.message + " يلزم الاتصال بالإنترنت عند تنزيل السورة أول مرة.";
+    recitationError = error;
+    statusText.textContent = error.message + " تأكد من اتصال الإنترنت ثم أعد فتح التطبيق.";
+    throw error;
   }
 }
 
@@ -70,7 +83,9 @@ function cacheKey(number) {
 }
 
 async function getAudioUrl(number) {
-  if (!sudaisRecitation) throw new Error("قائمة التلاوات لم تجهز بعد. تحقق من اتصال الإنترنت.");
+  if (recitationPromise) await recitationPromise;
+  if (recitationError) throw recitationError;
+  if (!sudaisRecitation) throw new Error("لم تجهز قائمة تلاوات الشيخ بعد. أعد فتح التطبيق مع اتصال الإنترنت.");
   const path = sudaisRecitation.code.split("/").map(encodeURIComponent).join("/");
   const result = await apiGet(`${AUDIO_API}/recitations/${path}/surahs/${number}`);
   const url = result?.data?.files?.original?.url;
@@ -142,6 +157,9 @@ async function selectSurah(number, button) {
   button.classList.add("selected");
   currentTitle.textContent = `سورة ${name} — الشيخ عبد الرحمن السديس`;
   try {
+    if (recitationPromise) await recitationPromise;
+    if (recitationError) throw recitationError;
+    if (!sudaisRecitation) throw new Error("قائمة تلاوات الشيخ لم تجهز. أغلق التطبيق وافتحه مجددًا مع الإنترنت.");
     if (!("caches" in window)) throw new Error("ميزة الحفظ دون إنترنت غير مدعومة في هذا الجهاز.");
     const cache = await caches.open(CACHE_NAME);
     if (await playFromCache(number, cache)) {
@@ -179,7 +197,8 @@ function renderSurahs() {
 }
 
 renderSurahs();
-loadRecitation();
+recitationPromise = loadRecitation();
+recitationPromise.catch(() => {});
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(console.warn));
 }
